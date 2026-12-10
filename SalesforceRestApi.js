@@ -110,13 +110,11 @@ export default class SalesforceRestApi extends HttpClient {
     }
 
 
-    async composite(req) {
-        this.method = 'POST';
-        this.path = SalesforceRestApi.BASE_URL + 'composite/tree/' + req.getSObject();
+    async doRequest(req) {
+        this.method = req.getMethod();
+        this.path = req.getEndpoint();
         this.body = req.getBody();
-        console.log("COMPOSITE REQUEST BODY:", this.body);
-        console.log("COMPOSITE REQUEST SOBJECT:", req.getSObject());
-        console.log("COMPOSITE REQUEST PATH:", this.path);
+
 
         return await this.send();
     }
@@ -243,10 +241,53 @@ export default class SalesforceRestApi extends HttpClient {
     }
 
 
+
+
     /**
      * @returns {object}
     */
-    async send() {
+    async send(req) {
+
+        if (!req)
+        {
+            return await this.legacySend();
+        }
+
+
+        if (!this.instanceUrl || !this.accessToken)
+        {
+            throw new Error("SalesforceRestApi: Missing instance URL or access token.");
+        }
+
+
+        let config = {
+            method: req.getMethod(),
+            headers: this.headers
+        };
+
+        console.log('headers are');
+        console.log(config);
+
+
+        if (["GET", "DELETE"].includes(req.getMethod()) == false)
+        {
+            config.body = req.getBody();
+        }
+
+
+        const request = new Request(this.instanceUrl + req.getEndpoint(), config);
+
+
+        return super.send(request);
+    }
+
+
+
+
+
+
+    async legacySend() {
+
 
 
         if (!this.instanceUrl || !this.accessToken)
