@@ -18,6 +18,8 @@ export default class RequestBase {
 
     headers = {};
 
+    static INSTANCE_URL;
+
 
 
     constructor(method, path) {
@@ -39,6 +41,10 @@ export default class RequestBase {
 
     getPath() {
         return this.path;
+    }
+
+    getUrl() {
+        return RequestBase.INSTANCE_URL + this.path;
     }
 
     setPath(path) {

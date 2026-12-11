@@ -1,5 +1,7 @@
 import HttpClient from '@ocdla/lib-http/HttpClient.js';
-
+import CompositeResponse from './response/CompositeResponse.js';
+import RequestBase from './request/RequestBase.js';
+import CompositeRequest from './request/CompositeRequest.js';
 
 /**
  * @module SalesforceRestApi
@@ -252,6 +254,7 @@ export default class SalesforceRestApi extends HttpClient {
         {
             return await this.legacySend();
         }
+        RequestBase.INSTANCE_URL = this.instanceUrl;
 
 
         if (!this.instanceUrl || !this.accessToken)
@@ -271,14 +274,21 @@ export default class SalesforceRestApi extends HttpClient {
 
         if (["GET", "DELETE"].includes(req.getMethod()) == false)
         {
-            config.body = req.getBody();
+            let body = req.getBody();
+            console.dir(body, { depth: null });
+            config.body = JSON.stringify(body);
         }
 
 
-        const request = new Request(this.instanceUrl + req.getEndpoint(), config);
+        const request = new Request(req.getUrl(), config);
 
 
-        return super.send(request);
+        let resp = await super.send(request);
+        if (req instanceof CompositeRequest)
+        {
+            return CompositeResponse.fromResponse(resp);
+        }
+        return resp;
     }
 
 

@@ -5,22 +5,37 @@ export default class CompositeRequest extends RequestBase {
 
     #method = "POST";
 
+    #requests = [];
 
-    #path = SalesforceRestApi.BASE_URL + 'composite/';
+
 
 
 
 
     constructor() {
-        super("POST", SalesforceRestApi.BASE_URL + 'composite/');
+        super("POST", 'composite');
     }
 
 
 
 
-    addSubRequest(req) {
+    addRequest(req) {
+        this.#requests.push(req);
+    }
 
 
+    getBody() {
+        return {
+            allOrNone: true,
+            compositeRequest: this.#requests.map(req => {
+                return {
+                    method: req.getMethod(),
+                    url: req.getPath(),
+                    referenceId: req.getReferenceId(),
+                    body: req.getBody(),
+                };
+            })
+        };
     }
 
 }
