@@ -45,16 +45,12 @@ export default class Order extends SObject {
         return this.Id;
     }
 
-    refresh(orderInsert) {
-        this.Id = orderInsert.Id;
-        this.OrderNumber = orderInsert.OrderNumber;
-        this.BillToContact = {
-            Id: orderInsert.BillToContactId,
-            FirstName: orderInsert.BillToContact.FirstName,
-            LastName: orderInsert.BillToContact.LastName,
-            Email: orderInsert.BillToContact.Email
-        };
-        this.TotalAmount = orderInsert.TotalAmount;
+    refresh(order) {
+        for (let prop in order) {
+            if (order.hasOwnProperty(prop)) {
+                this[prop] = order[prop];
+            }
+        }
     }
 
 
@@ -94,11 +90,9 @@ export default class Order extends SObject {
     setPaymentMethod(paymentMethodId) {
         this.PaymentMethodId = paymentMethodId;
 
-        if (this.PaymentMethodId == PAYMENT_METHOD_INVOICE)
-        {
+        if (this.PaymentMethodId == PAYMENT_METHOD_INVOICE) {
             this.PostingEntity__c = POSTING_ENTITY_INVOICE;
-        } else
-        {
+        } else {
             this.PostingEntity__c = POSTING_ENTITY_RECEIPT;
         }
     }
@@ -124,8 +118,7 @@ export default class Order extends SObject {
     getDescription() {
         const productQuantities = new Map();
 
-        for (const line of this.getOrderItems())
-        {
+        for (const line of this.getOrderItems()) {
             const quantity = productQuantities.get(line.name) ?? 0;
             productQuantities.set(line.name, quantity + line.quantity);
         }
@@ -147,8 +140,7 @@ export default class Order extends SObject {
 
         let vals = [];
 
-        for (let orderLine of this.OrderItems)
-        {
+        for (let orderLine of this.OrderItems) {
             vals.push(orderLine[prop]);
         }
         return vals;
@@ -198,8 +190,7 @@ export function hashContactIds(arr) {
     const combinedString = arr.join('|');
     let hash = 0;
 
-    for (let i = 0; i < combinedString.length; i++)
-    {
+    for (let i = 0; i < combinedString.length; i++) {
         const char = combinedString.charCodeAt(i);
         // Bitwise operations to generate the 32-bit integer hash
         hash = ((hash << 5) - hash) + char;
